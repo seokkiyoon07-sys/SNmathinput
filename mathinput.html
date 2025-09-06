@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>수학 문제 입력 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: ui-sans-serif, system-ui, sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+        
+        .container {
+          padding: 16px;
+          max-width: 1100px;
+          margin: 0 auto;
+          font-family: ui-sans-serif, system-ui, sans-serif;
+          background: #f8fafc;
+          min-height: 100vh;
+        }
+        
+        .header {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          margin-bottom: 16px;
+          background: white;
+          padding: 20px;
+          border-radius: 12px;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .title {
+          margin: 0;
+          font-size: 24px;
+          color: #1f2937;
+        }
+        
+        .subtitle {
+          color: #6b7280;
+          font-size: 14px;
+          margin: 4px 0 0;
+        }
+        
+        .version {
+          font-size: 12px;
+          color: #6b7280;
+        }
+        
+        .server-status {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 12px;
+          border-radius: 20px;
+          font-size: 12px;
+          font-weight: 500;
+        }
+        
+        .server-status.online {
+          background: #dcfce7;
+          color: #166534;
+          border: 1px solid #86efac;
+        }
+        
+        .server-status.offline {
+          background: #fef2f2;
+          color: #991b1b;
+          border: 1px solid #fca5a5;
+        }
+        
+        .server-status.checking {
+          background: #fef3c7;
+          color: #92400e;
+          border: 1px solid #fcd34d;
+        }
+        
+        .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          display: inline-block;
+        }
+        
+        .server-status.online .status-dot {
+          background: #22c55e;
+          animation: pulse 2s infinite;
+        }
+        
+        .server-status.offline .status-dot {
+          background: #ef4444;
+        }
+        
+        .server-status.checking .status-dot {
+          background: #f59e0b;
+          animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+          0%, 100% {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0.5;
+          }
+        }
+        
+        .form {
+          display: grid;
+          gap: 16px;
+        }
+        
+        .section {
+          border: 1px solid #e5e7eb;
+          border-radius: 12px;
+          padding: 20px;
+          background: white;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+          margin: 0 0 16px 0;
+          font-size: 18px;
+          color: #1f2937;
+          font-weight: 600;
+        }
+        
+        .section-subtitle {
+          margin: 4px 0 16px 0;
+          color: #6b7280;
+          font-size: 12px;
+        }
+        
+        .row {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 16px;
+          margin-bottom: 12px;
+        }
+        
+        .field {
+          display: flex;
+          flex-direction: column;
+        }
+        
+        .label {
+          font-weight: 600;
+          margin-bottom: 6px;
+          color: #374151;
+          font-size: 14px;
+        }
+        
+        .input, .select, .textarea {
+          width: 100%;
+          padding: 10px 12px;
+          border: 1px solid #d1d5db;
+          border-radius: 8px;
+          font-size: 14px;
+          transition: border-color 0.2s;
+          box-sizing: border-box;
+        }
+        
+        .input:focus, .select:focus, .textarea:focus {
+          outline: none;
+          border-color: #3b82f6;
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .textarea {
+          min-height: 100px;
+          resize: vertical;
+        }
+        
+        .error-text {
+          color: #dc2626;
+          font-size: 12px;
+          margin-top: 4px;
+        }
+        
+        .preview-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 12px;
+        }
+        
+        .preview-controls {
+          display: flex;
+          gap: 8px;
+          align-items: center;
+        }
+        
+        .checkbox-label {
+          font-size: 12px;
+          color: #6b7280;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+        
+        .btn-ghost-small {
+          padding: 6px 10px;
+          border-radius: 6px;
+          background: transparent;
+          border: 1px solid #e5e7eb;
+          cursor: pointer;
+          font-size: 12px;
+          color: #374151;
+        }
+        
+        .btn-ghost-small:hover {
+          background: #f3f4f6;
+        }
+        
+        .preview-box {
+          border: 1px solid #e5e7eb;
+          border-radius: 8px;
+          background: #f9fafb;
+          padding: 12px;
+          margin-top: 8px;
+        }
+        
+        .choice-grid {
+          display: grid;
+          gap: 8px;
+          margin-top: 8px;
+        }
+        
+        .choice-row {
+          display: grid;
+          grid-template-columns: 40px 1fr 80px;
+          gap: 8px;
+          align-items: start;
+        }
+        
+        .choice-number {
+          text-align: center;
+          font-weight: 600;
+          padding: 8px;
+          background: #f3f4f6;
+          border-radius: 6px;
+          font-size: 14px;
+        }
+        
+        .btn-outline {
+          padding: 6px 12px;
+          border-radius: 6px;
+          background: white;
+          border: 1px solid #e5e7eb;
+          cursor: pointer;
+          font-size: 12px;
+          color: #374151;
+        }
+        
+        .btn-outline:hover {
+          background: #f3f4f6;
+        }
+        
+        .btn-secondary {
+          padding: 8px 12px;
+          border-radius: 8px;
+          background: #f3f4f6;
+          border: 1px solid #e5e7eb;
+          cursor: pointer;
+          color: #374151;
+          font-size: 14px;
+          margin-top: 8px;
+        }
+        
+        .btn-secondary:hover {
+          background: #e5e7eb;
+        }
+        
+        .image-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 8px;
+          margin-top: 8px;
+        }
+        
+        .image-item {
+          position: relative;
+          border: 1px solid #e5e7eb;
+          border-radius: 8px;
+          overflow: hidden;
+        }
+        
+        .image-preview {
+          width: 100%;
+          height: 120px;
+          object-fit: cover;
+        }
+        
+        .btn-tiny {
+          position: absolute;
+          top: 6px;
+          right: 6px;
+          padding: 4px 6px;
+          border-radius: 4px;
+          background: rgba(255,255,255,0.9);
+          border: 1px solid #e5e7eb;
+          cursor: pointer;
+          font-size: 10px;
+        }
+        
+        .form-footer {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          background: white;
+          padding: 20px;
+          border-radius: 12px;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .btn-ghost {
+          padding: 10px 16px;
+          border-radius: 8px;
+          background: transparent;
+          border: 1px solid transparent;
+          cursor: pointer;
+          color: #6b7280;
+        }
+        
+        .btn-ghost:hover {
+          background: #f3f4f6;
+        }
+        
+        .btn-primary {
+          padding: 12px 20px;
+          border-radius: 8px;
+          background: #1f2937;
+          color: white;
+          border: 1px solid #1f2937;
+          cursor: pointer;
+          font-weight: 500;
+        }
+        
+        .btn-primary:hover {
+          background: #374151;
+        }
+        
+        .btn-primary:disabled {
+          background: #9ca3af;
+          border-color: #9ca3af;
+          cursor: not-allowed;
+        }
+        
+        .result-section {
+          margin-top: 16px;
+          border: 1px solid #86efac;
+          background: #f0fdf4;
+          border-radius: 12px;
+          overflow: hidden;
+        }
+        
+        .result-header {
+          padding: 12px 16px;
+          border-bottom: 1px solid #86efac;
+          background: #dcfce7;
+        }
+        
+        .result-content {
+          padding: 16px;
+          font-family: monospace;
+          font-size: 12px;
+          white-space: pre-wrap;
+          overflow-x: auto;
+        }
+        
+        .footer {
+          text-align: center;
+          color: #6b7280;
+          font-size: 12px;
+          padding: 24px;
+        }
+        
+        .math-inline {
+          display: inline-block;
+          color: #000;
+          background: #fff;
+          padding: 6px 10px;
+          border-radius: 8px;
+          margin: 0 3px;
+          font-family: 'Computer Modern', 'Latin Modern Math', 'Times New Roman', serif;
+          border: 1px solid #e0e0e0;
+          font-size: 16px;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+          vertical-align: middle;
+        }
+        
+        .math-block {
+          color: #000;
+          background: #fff;
+          padding: 20px 24px;
+          border-radius: 12px;
+          text-align: center;
+          margin: 20px 0;
+          font-family: 'Computer Modern', 'Latin Modern Math', 'Times New Roman', serif;
+          border: 1px solid #e0e0e0;
+          font-size: 20px;
+          line-height: 1.8;
+          box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .fraction {
+          display: inline-flex;
+          flex-direction: column;
+          text-align: center;
+          vertical-align: middle;
+          margin: 0 6px;
+          position: relative;
+          min-width: fit-content;
+        }
+        
+        .frac-num {
+          display: block;
+          font-size: 0.85em;
+          padding: 3px 6px 2px 6px;
+          margin-bottom: 2px;
+          line-height: 1.2;
+          min-width: max-content;
+        }
+        
+        .frac-line {
+          height: 1.5px;
+          background: #000;
+          margin: 0;
+          width: 100%;
+          min-width: 100%;
+          border-radius: 0.5px;
+        }
+        
+        .frac-den {
+          display: block;
+          font-size: 0.85em;
+          padding: 2px 6px 3px 6px;
+          margin-top: 2px;
+          line-height: 1.2;
+          min-width: max-content;
+        }
+        
+        .sqrt {
+          position: relative;
+          display: inline-block;
+          margin: 0 4px;
+          vertical-align: middle;
+        }
+        
+        .sqrt-symbol {
+          font-size: 1.4em;
+          color: #000;
+          font-weight: bold;
+          position: relative;
+          top: 2px;
+        }
+        
+        .sqrt-content {
+          border-top: 2px solid #000;
+          padding: 4px 8px 2px 4px;
+          margin-left: -3px;
+          display: inline-block;
+          position: relative;
+          top: -1px;
+        }
+        
+        .superscript {
+          font-size: 0.8em;
+          vertical-align: super;
+          line-height: 0;
+        }
+        
+        .subscript {
+          font-size: 0.8em;
+          vertical-align: sub;
+          line-height: 0;
+        }
+        
+        .math-function {
+          color: #000;
+          font-family: 'Computer Modern', 'Latin Modern Math', 'Times New Roman', serif;
+          font-style: normal;
+          font-weight: 400;
+          margin-right: 3px;
+        }
+        
+        .math-operator {
+          color: #000;
+          font-weight: 400;
+          margin: 0 4px;
+          font-size: 1.1em;
+        }
+        
+        .math-large-operator {
+          color: #000;
+          font-size: 1.6em;
+          font-weight: 400;
+          margin: 0 6px;
+          vertical-align: middle;
+          line-height: 1;
+        }
+        
+        .math-relation {
+          color: #000;
+          font-weight: 400;
+          margin: 0 6px;
+          font-size: 1.1em;
+        }
+        
+        .greek-letter {
+          color: #000;
+          font-family: 'Computer Modern', 'Latin Modern Math', 'Times New Roman', serif;
+          font-style: italic;
+          font-weight: 400;
+          margin: 0 1px;
+        }
+        
+        .hidden {
+          display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div>
+                <h1 class="title">수학 문제 입력 (수학)</h1>
+                <p class="subtitle">라텍스 미리보기 포함</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div id="serverStatus" class="server-status checking">
+                    <span class="status-dot"></span>
+                    <span class="status-text">서버 확인 중...</span>
+                </div>
+                <span class="version">v0.4</span>
+            </div>
+        </header>
+
+        <div class="form">
+            <section class="section">
+                <h3 class="section-title">시험 정보</h3>
+                <p class="section-subtitle">문제 메타데이터를 입력하세요.</p>
+                
+                <div class="row">
+                    <div class="field">
+                        <label class="label">시행년도</label>
+                        <input id="year" type="number" class="input" placeholder="예: 2025" value="2025">
+                        <div id="yearError" class="error-text hidden"></div>
+                    </div>
+                    <div class="field">
+                        <label class="label">출제기관</label>
+                        <input id="institution" class="input" placeholder="예: 한국교육과정평가원" value="한국교육과정평가원">
+                        <div id="institutionError" class="error-text hidden"></div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="field">
+                        <label class="label">시행월</label>
+                        <input id="month" type="number" class="input" placeholder="예: 6" value="6">
+                    </div>
+                    <div class="field">
+                        <label class="label">시행일</label>
+                        <input id="day" type="number" class="input" placeholder="예: 1" value="1">
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="field">
+                        <label class="label">과목</label>
+                        <select id="subject" class="select">
+                            <option value="국어">국어</option>
+                            <option value="수학" selected>수학</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="label">선택과목</label>
+                        <input id="subjectOption" class="input" placeholder="예: 미적분/기하/확통/공통" value="공통">
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="field">
+                        <label class="label">단원</label>
+                        <input id="unit" class="input" placeholder="예: 함수" value="함수">
+                    </div>
+                    <div class="field">
+                        <label class="label">문제번호</label>
+                        <input id="problemNumber" type="number" class="input" placeholder="예: 1" value="1">
+                        <div id="problemNumberError" class="error-text hidden"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section">
+                <h3 class="section-title">문제 본문 & 해설</h3>
+                <p class="section-subtitle">라텍스로 입력하고 즉시 미리보기.</p>
+                
+                <div style="margin-bottom: 20px;">
+                    <div class="preview-header">
+                        <label class="label">문제 (LaTeX 지원)</label>
+                        <div class="preview-controls">
+                            <label class="checkbox-label">
+                                <input id="problemLatex" type="checkbox" checked>
+                                LaTeX
+                            </label>
+                            <button type="button" class="btn-ghost-small" onclick="toggleProblemPreview()">
+                                미리보기 숨기기
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="problem" class="textarea" rows="6" placeholder="여기에 문제를 입력하세요. 예: $f(x) = x^2 + 1$">실수 전체의 집합에서 미분가능한 함수 $f(x)$가 다음 조건을 만족시킬 때, $f(-1)$의 값은?
+
+(가) 모든 실수 $x$에 대하여
+$$2\{f(x)\}^2 f'(x) = \{f(2x + 1)\}^2 f'(2x + 1)$$
+
+(나) $f\left(-\frac{1}{8}\right) = 1$, $f(6) = 2$</textarea>
+                    <div id="problemError" class="error-text hidden"></div>
+                    <div id="problemPreview" class="preview-box"></div>
+                </div>
+
+                <div>
+                    <div class="preview-header">
+                        <label class="label">해설 (LaTeX 지원)</label>
+                        <div class="preview-controls">
+                            <label class="checkbox-label">
+                                <input id="solutionLatex" type="checkbox" checked>
+                                LaTeX
+                            </label>
+                            <button type="button" class="btn-ghost-small" onclick="toggleSolutionPreview()">
+                                미리보기 숨기기
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="solution" class="textarea" rows="6" placeholder="여기에 해설을 입력하세요">주어진 조건 (가)에서 $g(x) = \{f(x)\}^3$라 하면,
+$g'(x) = 3\{f(x)\}^2 f'(x)$
+
+조건 (가)를 다시 쓰면:
+$$\frac{2}{3}g'(x) = \frac{2}{3} \cdot 3\{f(2x+1)\}^2 f'(2x+1) \cdot \frac{1}{2}$$
+
+즉, $g'(x) = g'(2x+1)$
+
+이는 $g(x) = \{f(x)\}^3 = c$ (상수)임을 의미한다.
+
+조건 (나)에서:
+$f\left(-\frac{1}{8}\right) = 1$ → $\left\{f\left(-\frac{1}{8}\right)\right\}^3 = 1$
+$f(6) = 2$ → $\{f(6)\}^3 = 8$
+
+하지만 $g(x)$가 상수가 되려면 모순이므로, $\{f(x)\}^3 = \sqrt{3}x + c$ 형태여야 한다.
+
+계산하면 $f(-1) = \frac{\sqrt{3}}{2}$</textarea>
+                    <div id="solutionError" class="error-text hidden"></div>
+                    <div id="solutionPreview" class="preview-box"></div>
+                </div>
+            </section>
+
+            <section class="section">
+                <h3 class="section-title">정답 & 유형</h3>
+                <p class="section-subtitle">객관식/주관식 전환 가능, 선지 최대 5개</p>
+                
+                <div class="row">
+                    <div class="field">
+                        <label class="label">문항 유형</label>
+                        <select id="type" class="select" onchange="updateChoicesVisibility()">
+                            <option value="객관식" selected>객관식</option>
+                            <option value="주관식">주관식</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="label">정답</label>
+                        <input id="answer" class="input" placeholder="예: 3" value="3">
+                        <div id="answerError" class="error-text hidden"></div>
+                    </div>
+                </div>
+
+                <div id="choicesSection" style="margin-top: 16px;">
+                    <label class="label">선지 (최대 5개)</label>
+                    <div id="choicesContainer" class="choice-grid">
+                        <!-- 선택지가 동적으로 추가됩니다 -->
+                    </div>
+                    <button type="button" id="addChoiceBtn" class="btn-secondary" onclick="addChoice()">
+                        + 선지 추가
+                    </button>
+                </div>
+            </section>
+
+            <section class="section">
+                <h3 class="section-title">그림 / 도형 업로드</h3>
+                <p class="section-subtitle">문제에 필요한 도형, 그래프 이미지</p>
+                
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <input id="imageUpload" type="file" accept="image/*" multiple onchange="handleImageUpload(event)">
+                </div>
+                <div id="imageGrid" class="image-grid hidden"></div>
+            </section>
+
+            <section class="section">
+                <h3 class="section-title">메타 정보</h3>
+                <p class="section-subtitle">난이도, 키워드, 출제의도 등</p>
+                
+                <textarea id="metadata" class="textarea" rows="3" placeholder="예: 난이도:중;키워드:함수,그래프;출제의도:개념확인">난이도:상;키워드:극한,적분,미분;출제의도:테일러전개와 미적분기본정리 이해도 평가</textarea>
+            </section>
+
+            <div class="form-footer">
+                <button type="button" class="btn-ghost" onclick="resetForm()">
+                    초기화
+                </button>
+                <button type="button" class="btn-primary" onclick="handleSubmit()">
+                    저장하기
+                </button>
+            </div>
+        </div>
+
+        <div id="resultSection" class="result-section hidden">
+            <div class="result-header">
+                <strong>제출 결과</strong>
+                <div style="color: #6b7280; font-size: 12px;">
+                    서버 응답 데이터를 확인하세요.
+                </div>
+            </div>
+            <div id="resultContent" class="result-content"></div>
+        </div>
+
+        <footer class="footer">
+            ⓒ SN독학기숙학원 • 문제입력 프론트 데모
+        </footer>
+    </div>
+
+    <script>
+        // 전역 변수
+        let serverStatus = 'checking';
+        let showProblemPreview = true;
+        let showSolutionPreview = true;
+        let uploadedImages = [];
+        let choices = [
+            { text: "$\\frac{\\sqrt{3}}{6}$" },
+            { text: "$\\frac{\\sqrt{3}}{3}$" },
+            { text: "$\\frac{\\sqrt{3}}{2}$" },
+            { text: "$\\frac{2\\sqrt{3}}{3}$" },
+            { text: "$\\frac{5\\sqrt{3}}{6}$" }
+        ];
+
+        // LaTeX 렌더링 함수
+        function processLatex(text) {
+            let result = text;
+            
+            // $ 기호로 둘러싸인 수식 처리
+            result = result.replace(/\$\$([^$]+)\$\$/g, '<div class="math-block">$1</div>');
+            result = result.replace(/\$([^$\n]+)\$/g, '<span class="math-inline">$1</span>');
+            
+            // 분수
+            result = result.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '<span class="fraction"><span class="frac-num">$1</span><span class="frac-line"></span><span class="frac-den">$2</span></span>');
+            
+            // 제곱근
+            result = result.replace(/\\sqrt\{([^}]+)\}/g, '<span class="sqrt"><span class="sqrt-symbol">√</span><span class="sqrt-content">$1</span></span>');
+            
+            // 지수와 밑첨자
+            result = result.replace(/\^(\w)/g, '<sup class="superscript">$1</sup>');
+            result = result.replace(/\^\{([^}]+)\}/g, '<sup class="superscript">$1</sup>');
+            result = result.replace(/_(\w)/g, '<sub class="subscript">$1</sub>');
+            result = result.replace(/_{([^}]+)}/g, '<sub class="subscript">$1</sub>');
+            
+            // 삼각함수
+            result = result.replace(/\\sin/g, '<span class="math-function">sin</span>');
+            result = result.replace(/\\cos/g, '<span class="math-function">cos</span>');
+            result = result.replace(/\\tan/g, '<span class="math-function">tan</span>');
+            
+            // 로그 함수
+            result = result.replace(/\\log/g, '<span class="math-function">log</span>');
+            result = result.replace(/\\ln/g, '<span class="math-function">ln</span>');
+            
+            // 극한, 합계, 적분
+            result = result.replace(/\\lim/g, '<span class="math-operator">lim</span>');
+            result = result.replace(/\\sum/g, '<span class="math-large-operator">∑</span>');
+            result = result.replace(/\\int/g, '<span class="math-large-operator">∫</span>');
+            
+            // 그리스 문자
+            result = result.replace(/\\alpha/g, '<span class="greek-letter">α</span>');
+            result = result.replace(/\\beta/g, '<span class="greek-letter">β</span>');
+            result = result.replace(/\\gamma/g, '<span class="greek-letter">γ</span>');
+            result = result.replace(/\\pi/g, '<span class="greek-letter">π</span>');
+            result = result.replace(/\\theta/g, '<span class="greek-letter">θ</span>');
+            
+            // 수학 연산자
+            result = result.replace(/\\times/g, '<span class="math-operator">×</span>');
+            result = result.replace(/\\div/g, '<span class="math-operator">÷</span>');
+            result = result.replace(/\\pm/g, '<span class="math-operator">±</span>');
+            result = result.replace(/\\cdot/g, '<span class="math-operator">·</span>');
+            
+            // 관계 연산자
+            result = result.replace(/\\leq/g, '<span class="math-relation">≤</span>');
+            result = result.replace(/\\geq/g, '<span class="math-relation">≥</span>');
+            result = result.replace(/\\neq/g, '<span class="math-relation">≠</span>');
+            
+            return result;
+        }
+
+                 // 서버 상태 체크
+         async function checkServerStatus() {
+             try {
+                 const response = await fetch('http://localhost:4000/api/health');
+                 if (response.ok) {
+                     updateServerStatus('online');
+                 } else {
+                     updateServerStatus('offline');
+                 }
+             } catch (error) {
+                 updateServerStatus('offline');
+             }
+         }
+
+        function updateServerStatus(status) {
+            serverStatus = status;
+            const statusElement = document.getElementById('serverStatus');
+            const statusText = statusElement.querySelector('.status-text');
+            
+            statusElement.className = `server-status ${status}`;
+            
+            switch(status) {
+                case 'online':
+                    statusText.textContent = '서버 연결됨';
+                    break;
+                case 'offline':
+                    statusText.textContent = '서버 연결 안됨';
+                    break;
+                case 'checking':
+                    statusText.textContent = '서버 확인 중...';
+                    break;
+            }
+        }
+
+        // 미리보기 토글
+        function toggleProblemPreview() {
+            showProblemPreview = !showProblemPreview;
+            const preview = document.getElementById('problemPreview');
+            const button = document.querySelector('.btn-ghost-small');
+            
+            if (showProblemPreview) {
+                preview.classList.remove('hidden');
+                button.textContent = '미리보기 숨기기';
+                updateProblemPreview();
+            } else {
+                preview.classList.add('hidden');
+                button.textContent = '미리보기 보이기';
+            }
+        }
+
+        function toggleSolutionPreview() {
+            showSolutionPreview = !showSolutionPreview;
+            const preview = document.getElementById('solutionPreview');
+            const buttons = document.querySelectorAll('.btn-ghost-small');
+            const button = buttons[1]; // 두 번째 버튼
+            
+            if (showSolutionPreview) {
+                preview.classList.remove('hidden');
+                button.textContent = '미리보기 숨기기';
+                updateSolutionPreview();
+            } else {
+                preview.classList.add('hidden');
+                button.textContent = '미리보기 보이기';
+            }
+        }
+
+        function updateProblemPreview() {
+            if (!showProblemPreview) return;
+            
+            const problemText = document.getElementById('problem').value;
+            const isLatex = document.getElementById('problemLatex').checked;
+            const preview = document.getElementById('problemPreview');
+            
+            if (isLatex && problemText) {
+                preview.innerHTML = processLatex(problemText);
+            } else if (problemText) {
+                preview.innerHTML = `<pre style="margin: 0; white-space: pre-wrap;">${problemText}</pre>`;
+            } else {
+                preview.innerHTML = '<span style="color: #9ca3af; font-size: 12px;">미리보기 없음</span>';
+            }
+        }
+
+        function updateSolutionPreview() {
+            if (!showSolutionPreview) return;
+            
+            const solutionText = document.getElementById('solution').value;
+            const isLatex = document.getElementById('solutionLatex').checked;
+            const preview = document.getElementById('solutionPreview');
+            
+            if (isLatex && solutionText) {
+                preview.innerHTML = processLatex(solutionText);
+            } else if (solutionText) {
+                preview.innerHTML = `<pre style="margin: 0; white-space: pre-wrap;">${solutionText}</pre>`;
+            } else {
+                preview.innerHTML = '<span style="color: #9ca3af; font-size: 12px;">미리보기 없음</span>';
+            }
+        }
+
+        // 선택지 관리
+        function renderChoices() {
+            const container = document.getElementById('choicesContainer');
+            container.innerHTML = '';
+            
+            choices.forEach((choice, index) => {
+                const choiceRow = document.createElement('div');
+                choiceRow.className = 'choice-row';
+                
+                choiceRow.innerHTML = `
+                    <div class="choice-number">${index + 1}</div>
+                    <div>
+                        <input class="input" placeholder="선지 ${index + 1} 내용" 
+                               value="${choice.text}" 
+                               onchange="updateChoice(${index}, this.value)">
+                        <div class="preview-box" style="margin-top: 6px;">
+                            ${processLatex(choice.text || '')}
+                        </div>
+                    </div>
+                    <button type="button" class="btn-outline" onclick="removeChoice(${index})">
+                        삭제
+                    </button>
+                `;
+                
+                container.appendChild(choiceRow);
+            });
+        }
+
+        function updateChoice(index, value) {
+            choices[index].text = value;
+            renderChoices();
+        }
+
+        function addChoice() {
+            if (choices.length < 5) {
+                choices.push({ text: "" });
+                renderChoices();
+            }
+        }
+
+        function removeChoice(index) {
+            choices.splice(index, 1);
+            renderChoices();
+        }
+
+        function updateChoicesVisibility() {
+            const type = document.getElementById('type').value;
+            const choicesSection = document.getElementById('choicesSection');
+            
+            if (type === '객관식') {
+                choicesSection.classList.remove('hidden');
+            } else {
+                choicesSection.classList.add('hidden');
+            }
+        }
+
+        // 이미지 업로드
+        function handleImageUpload(event) {
+            const files = Array.from(event.target.files);
+            uploadedImages = [...uploadedImages, ...files];
+            renderImages();
+        }
+
+        function renderImages() {
+            const grid = document.getElementById('imageGrid');
+            
+            if (uploadedImages.length === 0) {
+                grid.classList.add('hidden');
+                return;
+            }
+            
+            grid.classList.remove('hidden');
+            grid.innerHTML = '';
+            
+            uploadedImages.forEach((file, index) => {
+                const item = document.createElement('div');
+                item.className = 'image-item';
+                
+                const img = document.createElement('img');
+                img.className = 'image-preview';
+                img.src = URL.createObjectURL(file);
+                img.alt = `img-${index}`;
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'btn-tiny';
+                deleteBtn.textContent = '삭제';
+                deleteBtn.onclick = () => removeImage(index);
+                
+                item.appendChild(img);
+                item.appendChild(deleteBtn);
+                grid.appendChild(item);
+            });
+        }
+
+        function removeImage(index) {
+            uploadedImages.splice(index, 1);
+            renderImages();
+        }
+
+        // 폼 검증
+        function validateForm() {
+            const errors = {};
+            
+            const year = document.getElementById('year').value;
+            if (!year || year.length < 4) {
+                errors.year = "시행년도를 올바르게 입력하세요.";
+            }
+            
+            const institution = document.getElementById('institution').value;
+            if (!institution) {
+                errors.institution = "출제기관을 입력하세요.";
+            }
+            
+            const problem = document.getElementById('problem').value;
+            if (!problem) {
+                errors.problem = "문제를 입력하세요.";
+            }
+            
+            const solution = document.getElementById('solution').value;
+            if (!solution) {
+                errors.solution = "해설을 입력하세요.";
+            }
+            
+            const answer = document.getElementById('answer').value;
+            if (!answer) {
+                errors.answer = "정답을 입력하세요.";
+            }
+            
+            const problemNumber = parseInt(document.getElementById('problemNumber').value);
+            if (problemNumber <= 0) {
+                errors.problemNumber = "문제번호는 1 이상이어야 합니다.";
+            }
+            
+            // 에러 표시
+            Object.keys(errors).forEach(field => {
+                const errorElement = document.getElementById(field + 'Error');
+                if (errorElement) {
+                    errorElement.textContent = errors[field];
+                    errorElement.classList.remove('hidden');
+                }
+            });
+            
+            // 에러 없는 필드는 에러 메시지 숨기기
+            ['year', 'institution', 'problem', 'solution', 'answer', 'problemNumber'].forEach(field => {
+                if (!errors[field]) {
+                    const errorElement = document.getElementById(field + 'Error');
+                    if (errorElement) {
+                        errorElement.classList.add('hidden');
+                    }
+                }
+            });
+            
+            return Object.keys(errors).length === 0;
+        }
+
+        // 폼 제출
+        async function handleSubmit() {
+            if (!validateForm()) {
+                return;
+            }
+
+            try {
+                const submitButton = document.querySelector('.btn-primary');
+                submitButton.textContent = '저장 중...';
+                submitButton.disabled = true;
+
+                // 폼 데이터 수집
+                const formData = new FormData();
+                
+                const problemData = {
+                    year: document.getElementById('year').value,
+                    institution: document.getElementById('institution').value,
+                    month: document.getElementById('month').value,
+                    day: document.getElementById('day').value,
+                    subject: document.getElementById('subject').value,
+                    subjectOption: document.getElementById('subjectOption').value,
+                    unit: document.getElementById('unit').value,
+                    problemNumber: parseInt(document.getElementById('problemNumber').value),
+                    problem: document.getElementById('problem').value,
+                    problemLatex: document.getElementById('problemLatex').checked,
+                    solution: document.getElementById('solution').value,
+                    solutionLatex: document.getElementById('solutionLatex').checked,
+                    type: document.getElementById('type').value,
+                    choices: choices,
+                    answer: document.getElementById('answer').value,
+                    metadata: document.getElementById('metadata').value
+                };
+                
+                formData.append('problemData', JSON.stringify(problemData));
+                
+                // 이미지 파일들 추가
+                uploadedImages.forEach((file) => {
+                    formData.append('images', file);
+                });
+
+                                 // 서버로 전송
+                 const response = await fetch('http://localhost:4000/api/problems', {
+                     method: 'POST',
+                     body: formData
+                 });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // 결과 표시
+                    const resultSection = document.getElementById('resultSection');
+                    const resultContent = document.getElementById('resultContent');
+                    
+                    resultContent.textContent = JSON.stringify({
+                        ...problemData,
+                        problemId: result.problemId,
+                        filename: result.filename
+                    }, null, 2);
+                    
+                    resultSection.classList.remove('hidden');
+                    
+                    alert(`✅ 문제가 성공적으로 저장되었습니다!\n파일명: ${result.filename}\n문제 ID: ${result.problemId}`);
+                } else {
+                    throw new Error(result.message || '저장에 실패했습니다.');
+                }
+
+            } catch (error) {
+                console.error('제출 중 오류:', error);
+                alert(`❌ 저장 중 오류가 발생했습니다:\n${error.message}\n\n서버가 실행 중인지 확인해주세요.`);
+            } finally {
+                const submitButton = document.querySelector('.btn-primary');
+                submitButton.textContent = '저장하기';
+                submitButton.disabled = false;
+            }
+        }
+
+        // 폼 초기화
+        function resetForm() {
+            document.getElementById('year').value = new Date().getFullYear();
+            document.getElementById('institution').value = '한국교육과정평가원';
+            document.getElementById('month').value = '6';
+            document.getElementById('day').value = '1';
+            document.getElementById('subject').value = '수학';
+            document.getElementById('subjectOption').value = '공통';
+            document.getElementById('unit').value = '함수';
+            document.getElementById('problemNumber').value = '1';
+            document.getElementById('problem').value = '';
+            document.getElementById('problemLatex').checked = true;
+            document.getElementById('solution').value = '';
+            document.getElementById('solutionLatex').checked = true;
+            document.getElementById('type').value = '객관식';
+            document.getElementById('answer').value = '';
+            document.getElementById('metadata').value = '';
+            
+            choices = [
+                { text: "" },
+                { text: "" },
+                { text: "" },
+                { text: "" },
+                { text: "" }
+            ];
+            
+            uploadedImages = [];
+            
+            renderChoices();
+            renderImages();
+            updateProblemPreview();
+            updateSolutionPreview();
+            updateChoicesVisibility();
+            
+            document.getElementById('resultSection').classList.add('hidden');
+            
+            // 에러 메시지 숨기기
+            document.querySelectorAll('.error-text').forEach(el => {
+                el.classList.add('hidden');
+            });
+        }
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            // 서버 상태 체크 시작
+            checkServerStatus();
+            setInterval(checkServerStatus, 30000);
+            
+            // 이벤트 리스너 추가
+            document.getElementById('problem').addEventListener('input', updateProblemPreview);
+            document.getElementById('solution').addEventListener('input', updateSolutionPreview);
+            document.getElementById('problemLatex').addEventListener('change', updateProblemPreview);
+            document.getElementById('solutionLatex').addEventListener('change', updateSolutionPreview);
+            
+            // 초기 렌더링
+            renderChoices();
+            updateProblemPreview();
+            updateSolutionPreview();
+            updateChoicesVisibility();
+        });
+    </script>
+</body>
+</html> 
